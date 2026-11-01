@@ -231,12 +231,6 @@ public class NumberTriangle {
 
       // Remove this line when you are done; it is here so that the starter code
       // prints the contents of the file when you run it.
-
-      // TODO: process the line. Splitting it on spaces gives you the numbers in
-      //       this row; make a NumberTriangle for each one, then wire this row up
-      //       as the children of the previous row. Remember the aliasing: the
-      //       right child of one node is the left child of the next node over.
-
       // read the next line
 
 
