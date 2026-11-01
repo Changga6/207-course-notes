@@ -2,6 +2,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Exercise (Chapter: APIs, JSON, and Files) — reading data from a file into objects.
@@ -103,13 +105,16 @@ public class NumberTriangle {
    * @return the root value at the location indicated by path
    */
   public int retrieve(String path) {
-    // TODO: walk the path one character at a time, starting from this object.
-    //       For each character, move to the left child (if it is 'l') or the
-    //       right child (if it is 'r'). When the path runs out, return the root
-    //       value of wherever you ended up. An empty path means "stay here".
-    //       Hint: String#charAt(int) and String#length() are all you need for the
-    //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+    if (this.isLeaf() || path.isEmpty()) {
+      return this.getRoot();
+    } else {
+      char direction = path.charAt(0);
+      if (direction == 'l') {
+        return this.left.retrieve(path.substring(1));
+      } else {
+        return this.right.retrieve(path.substring(1));
+      }
+    }
   }
 
   /**
@@ -166,20 +171,66 @@ public class NumberTriangle {
     // to work with when reading a file line by line. See the file-reading section
     // of the "APIs, JSON, and Files" chapter.
     BufferedReader br = Files.newBufferedReader(Path.of(fname));
-
-    // TODO: define any variables that you want to use to keep track of things
-    //       between iterations of the loop below (for example, the row of
-    //       NumberTriangle objects that you built on the previous iteration).
+    List<List<Integer>> rows = new ArrayList<>();
+    List<List<NumberTriangle>> branches = new ArrayList<>();
 
     // We need to return the top of the NumberTriangle, so here is a variable for it.
-    NumberTriangle top = null;
-
     String line = br.readLine();
     while (line != null) {
+      String[] rootValues = line.split(" ");
+      List<Integer> row = new ArrayList<>();
+      for (String value : rootValues) {
+        row.add(Integer.parseInt(value));
+      }
+      rows.add(row);
+      line = br.readLine();
+    }
+    br.close();
+
+    if (rows.size() == 1) {
+      return new NumberTriangle(rows.get(0).get(0));
+    } else if (rows.isEmpty()) {
+      return new NumberTriangle(0);
+    } else {
+      NumberTriangle top = new NumberTriangle(rows.get(0).get(0));
+      for (int i = 1; i < rows.size(); i++) {
+        if (i == 1) {
+          NumberTriangle bottomLeft = new NumberTriangle(rows.get(i).get(0));
+          NumberTriangle bottomRight = new NumberTriangle(rows.get(i).get(1));
+          top.setLeft(bottomLeft);
+          top.setRight(bottomRight);
+          List<NumberTriangle> firstLayer = new ArrayList<>();
+          firstLayer.add(bottomLeft);
+          firstLayer.add(bottomRight);
+          branches.add(firstLayer);
+        } else {
+          List<NumberTriangle> layer = branches.get(i - 2);
+          List<Integer> row = rows.get(i);
+          List<NumberTriangle> nextLayer = new ArrayList<>();
+          for (int j = 0; j < layer.size(); j++) {
+            if (j == 0) {
+              NumberTriangle bottomLeft = new NumberTriangle(row.get(0));
+              NumberTriangle bottomRight = new NumberTriangle(row.get(1));
+              layer.get(j).setLeft(bottomLeft);
+              layer.get(j).setRight(bottomRight);
+              nextLayer.add(bottomLeft);
+              nextLayer.add(bottomRight);
+            } else {
+              NumberTriangle bottomRight = new NumberTriangle(row.get(j + 1));
+              layer.get(j).setRight(bottomRight);
+              layer.get(j).setLeft(layer.get(j - 1).right);
+              nextLayer.add(bottomRight);
+            }
+          }
+          branches.add(nextLayer);
+        }
+      }
+      return top;
+    }
+  }
 
       // Remove this line when you are done; it is here so that the starter code
       // prints the contents of the file when you run it.
-      System.out.println(line);
 
       // TODO: process the line. Splitting it on spaces gives you the numbers in
       //       this row; make a NumberTriangle for each one, then wire this row up
@@ -187,11 +238,7 @@ public class NumberTriangle {
       //       right child of one node is the left child of the next node over.
 
       // read the next line
-      line = br.readLine();
-    }
-    br.close();
-    return top;
-  }
+
 
   /**
    * Loads the example triangle and prints its root value.
@@ -202,5 +249,4 @@ public class NumberTriangle {
   public static void main(String[] args) throws IOException {
     NumberTriangle mt = NumberTriangle.loadTriangle("input_tree.txt");
     System.out.println("Root of the triangle: " + mt.getRoot());
-  }
-}
+  }}
