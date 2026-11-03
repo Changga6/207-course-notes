@@ -23,12 +23,24 @@ hide empty members
 abstract class Item {
   - title : String
   - catalogueNumber : String
+  - loanFreePeriod : int
+  - borrowable: boolean
   + getTitle() : String
   + getCatalogueNumber() : String
+  + isBorrowable(): boolean
+  + setBorrowable(): null
 }
 
 ' TODO: add boxes for Book and DVD. What differs between them — a whole class,
 '       or just the value of a loan-period field?
+
+class Book {
+  + Book: null
+}
+
+class DVD {
+  + DVD: null
+}
 
 ' TODO: reference-only items cannot be borrowed at all. Decide how to say that
 '       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
@@ -37,9 +49,26 @@ abstract class Item {
 ' TODO: add Member and Librarian. What do they have in common? Add the common
 '       supertype if you think one is warranted.
 
+class Member {
+  - memberNumber: int
+  - itemsOnHold: List[Item]
+  - lateFee: float
+  + getLateFee(): float
+  + setLateFee(): null
+  + getMemberNumber(): int
+}
+
+class Librarian {
+  + clearLateFee(): null
+  + addToCatalogue(): null
+}
+
 ' TODO: add whatever represents a hold, and connect it to the classes that need
 '       to know about it.
 
 ' TODO: add the arrows between all of your types.
+
+Item <|-- Book
+Item <| -- DVD
 
 @enduml
