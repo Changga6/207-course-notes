@@ -55,41 +55,36 @@ public class OrderSummary {
    * @param itemPrices the price of each item, in the same order as {@code itemNames}
    * @return the formatted summary, with lines separated by {@code \n}
    */
+
   public static String summarize(String customer, String[] itemNames, double[] itemPrices) {
-    // TODO (Slide Statements, 13.6): these three declarations are a long way from
-    //      the code that first uses them. Slide each one down to its first use.
-    double subtotal = 0.0;
-    int premiumCount = 0;
-    double discount = 0.0;
 
-    // TODO (Split Loop, 13.5): this single loop does two unrelated jobs —
-    //      accumulating the subtotal and counting premium items. Split it into
-    //      two loops, then consider Extract Method (13.2) on each one.
-    for (int i = 0; i < itemPrices.length; i++) {
-      subtotal += itemPrices[i];
-      if (itemPrices[i] >= 100.0) {
-        premiumCount++;
-      }
-    }
+    double subtotal = loopAdder(itemPrices);
+    double premiumLevel = 100.0;
+    int premiumCount = loopCounter(itemPrices, premiumLevel);
 
-    // TODO: replace the magic numbers below with named constants.
-    if (subtotal > 200.0) {
-      discount = subtotal * 0.10;
-    }
-    double taxable = subtotal - discount;
-    double tax = taxable * 0.13;
-    double total = taxable + tax;
+    double discountRate = 0.10;
+    double discountThreshold = 200.0;
+    double discount = getDiscount(discountThreshold, subtotal, discountRate);
 
-    // TODO (Extract Method, 13.2): everything from here down is one job —
-    //      formatting the report. Pull it out into its own well-named method
-    //      (and the per-item line into a second one).
+    double taxRate = 0.13;
+    double taxable = adder(subtotal, multiplier(discount, -1));
+    double tax = getTax(taxable, taxRate);
+    double total = adder(taxable, tax);
+
+    return orderSummary(itemNames, itemPrices, customer, premiumCount, subtotal, discount, tax, total);
+  }
+
+  public static String orderSummary(String[] itemNames, double[] itemPrices, String customer, int premiumCount, double subtotal, double discount, double tax, double total){
     StringBuilder report = new StringBuilder();
     report.append("Order summary for ").append(customer).append("\n");
     report.append("----------------------\n");
-    for (int i = 0; i < itemNames.length; i++) {
-      report.append(String.format(Locale.US, "%s: $%.2f\n", itemNames[i], itemPrices[i]));
+
+    for (int i = startIndex(); compareIndex(getLength(itemPrices), i);) {
+      report.append(itemFormat(itemNames[i], itemPrices[i]));
+      i = adder(i, 1);
     }
-    report.append(String.format(Locale.US, "Items: %d\n", itemNames.length));
+
+    report.append(String.format(Locale.US, "Items: %d\n", getLength(itemPrices)));
     report.append(String.format(Locale.US, "Premium items: %d\n", premiumCount));
     report.append(String.format(Locale.US, "Subtotal: $%.2f\n", subtotal));
     report.append(String.format(Locale.US, "Discount: $%.2f\n", discount));
@@ -97,4 +92,79 @@ public class OrderSummary {
     report.append(String.format(Locale.US, "Total: $%.2f", total));
     return report.toString();
   }
+
+  public static String itemFormat(String itemName, double itemPrice) {
+    return (String.format(Locale.US, "%s: $%.2f\n", itemName, itemPrice));
+  }
+
+  public static boolean compareIndex(int length, int i) {
+    return i < length;
+  }
+
+  public static boolean isPremium(double price, double premiumLevel) {
+    return price >= premiumLevel;
+  }
+
+  public static double adder(double lastNum, double addend) {
+    return lastNum + addend;
+  }
+
+  public static int adder(int lastNum, int addend) {
+    return lastNum + addend;
+  }
+
+  public static double multiplier(double value1, double value2) {
+    return value1 * value2;
+  }
+
+  public static boolean aboveThreshold(double value, double price) {
+    return isPremium(value, price) && (value != price);
+  }
+
+  public static double startAccumulate() {
+    return 0.0;
+  }
+
+  public static int startIndex() {
+    return 0;
+  }
+
+  public static int getLength(double[] lengthList) {
+    return lengthList.length;
+  }
+
+  public static double loopAdder(double[] itemPrices) {
+    double subtotal = startAccumulate();
+    for (int i = startIndex(); compareIndex(getLength(itemPrices), i);) {
+      subtotal = adder(itemPrices[i], subtotal);
+      i = adder(i, 1);
+    }
+    return subtotal;
+  }
+
+  public static int loopCounter(double[] itemPrices, double threshold) {
+    int premiumCount = startIndex();
+    for (int i = startIndex(); compareIndex(itemPrices.length, i);) {
+      if (isPremium(itemPrices[i], threshold)) {
+        premiumCount = adder(premiumCount, 1);
+      }
+      i = adder(i, 1);
+    }
+    return premiumCount;
+  }
+
+  public static double getDiscount(double discountThreshold, double subtotal, double discountRate) {
+    double discount = startAccumulate();
+    if (aboveThreshold(subtotal, discountThreshold)) {
+      discount = multiplier(discountRate, subtotal);
+    }
+    return discount;
+  }
+
+  public static double getTax(double taxable, double taxRate) {
+    return taxable * taxRate;
+  }
+
+
+
 }

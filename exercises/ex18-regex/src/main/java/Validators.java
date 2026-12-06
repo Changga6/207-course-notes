@@ -1,3 +1,6 @@
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * Exercise (Chapter 14: Regular Expressions) — writing patterns and matching.
  *
@@ -20,21 +23,23 @@ public class Validators {
    * @return true iff input is a valid email address
    */
   public static boolean isEmail(String input) {
-    // TODO: return input.matches("...") with an appropriate pattern.
-    return false;
+    Pattern p = Pattern.compile("([a-zA-Z0-9]|[._%+-]){1,}@([a-zA-Z0-9]|[.-]){1,}\\.[a-zA-Z]{2,}");
+    Matcher m = p.matcher(input);
+    return m.matches();
   }
 
   /**
-   * Returns whether {@code input} is a phone number of the form
-   * {@code NNN-NNN-NNNN} (three digits, a dash, three digits, a dash, four
-   * digits).
-   *
-   * @param input the string to test
-   * @return true iff input matches the phone-number pattern
-   */
-  public static boolean isPhoneNumber(String input) {
-    // TODO
-    return false;
+     * Returns whether {@code input} is a phone number of the form
+     * {@code NNN-NNN-NNNN} (three digits, a dash, three digits, a dash, four
+     * digits).
+     *
+     * @param input the string to test
+     * @return true iff input matches the phone-number pattern
+     */
+    public static boolean isPhoneNumber(String input) {
+      Pattern p = Pattern.compile("([0-9]{3}-){2}[0-9]{4}");
+      Matcher m = p.matcher(input);
+    return m.matches();
   }
 
   /**
@@ -46,7 +51,8 @@ public class Validators {
    * @return true iff input is a valid Java identifier
    */
   public static boolean isJavaVariableName(String input) {
-    // TODO
-    return false;
+    Pattern p = Pattern.compile("[a-zA-Z_$][a-zA-Z0-9_$]*");
+    Matcher m = p.matcher(input);
+    return m.matches();
   }
 }

@@ -22,7 +22,8 @@ hide empty members
 
 abstract class Item {
   - title : String
-  - catalogueNumber : String
+  - catalogueNumber : int
+  - dateLoaned : LocalDate
   - loanFreePeriod : int
   - borrowable: boolean
   + getTitle() : String
@@ -56,10 +57,12 @@ class Member {
   + getLateFee(): float
   + setLateFee(): null
   + getMemberNumber(): int
+  + addItem(Item): void
+  + removeItem(Item): void
 }
 
 class Librarian {
-  + clearLateFee(): null
+  + clearLateFee(Member): null
   + addToCatalogue(): null
 }
 
@@ -69,6 +72,6 @@ class Librarian {
 ' TODO: add the arrows between all of your types.
 
 Item <|-- Book
-Item <| -- DVD
+Item <|-- DVD
 
 @enduml
