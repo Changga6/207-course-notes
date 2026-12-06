@@ -63,7 +63,7 @@ class Member {
 
 class Librarian {
   + clearLateFee(Member): null
-  + addToCatalogue(): null
+  + addToCatalogue(Item): null
 }
 
 ' TODO: add whatever represents a hold, and connect it to the classes that need
@@ -75,5 +75,6 @@ Item <|-- Book
 Item <|-- DVD
 Member *-- Item
 Librarian *-- Member
+Librarian *-- Item
 
 @enduml
