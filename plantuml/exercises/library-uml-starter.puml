@@ -73,5 +73,7 @@ class Librarian {
 
 Item <|-- Book
 Item <|-- DVD
+Member *-- Item
+Librarian *-- Member
 
 @enduml
